@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jimmy Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #B80000;
+    --red-light: #fff0f0;
+    --red-border: #e8b0b0;
+    --black: #1a1a1a;
+    --black-light: #f4f4f2;
+    --black-border: #c8c8c4;
+    --blue: #1e4f9c;
+    --blue-light: #eef3fc;
+    --blue-border: #b0c4e8;
+    --bg: #f8f6f0;
+    --text: #1a1a1a;
+    --text-muted: #777;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* ---- Header ---- */
+  .site-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .site-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 52px;
+    letter-spacing: -1px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .site-title span { color: var(--red); }
+  .site-tagline {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin: 10px auto 0;
+    line-height: 1.6;
+  }
+  .site-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--blue);
+    text-decoration: none;
+    border-bottom: 1px solid var(--blue-border);
+    padding-bottom: 1px;
+    transition: opacity 0.15s;
+  }
+  .site-link:hover { opacity: 0.7; }
+
+  /* ---- Deck selector ---- */
+  .deck-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .deck-btn {
+    border: 2px solid #ddd;
+    border-radius: 14px;
+    padding: 20px 14px 18px;
+    cursor: pointer;
+    background: var(--card-bg);
+    text-align: left;
+    transition: all 0.18s;
+    opacity: 0.6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .deck-btn:hover { opacity: 0.85; transform: translateY(-2px); }
+  .deck-btn.active { opacity: 1; transform: translateY(-2px); }
+
+  .deck-btn.red { border-color: var(--red); }
+  .deck-btn.red.active { background: var(--red-light); box-shadow: 0 4px 20px rgba(184,0,0,0.12); }
+  .deck-btn.black { border-color: var(--black); }
+  .deck-btn.black.active { background: var(--black-light); box-shadow: 0 4px 20px rgba(0,0,0,0.10); }
+  .deck-btn.blue { border-color: var(--blue); }
+  .deck-btn.blue.active { background: var(--blue-light); box-shadow: 0 4px 20px rgba(30,79,156,0.12); }
+
+  .deck-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    margin-bottom: 2px;
+  }
+  .deck-btn.red .deck-dot { background: var(--red); }
+  .deck-btn.black .deck-dot { background: var(--black); }
+  .deck-btn.blue .deck-dot { background: var(--blue); }
+
+  .deck-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .deck-btn.red .deck-name { color: var(--red); }
+  .deck-btn.black .deck-name { color: var(--black); }
+  .deck-btn.blue .deck-name { color: var(--blue); }
+
+  .deck-desc {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  /* ---- Draw button ---- */
+  .draw-wrap { text-align: center; margin-bottom: 36px; }
+  .draw-btn {
+    display: inline-block;
+    padding: 16px 52px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border-radius: 50px;
+    border: 2px solid;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: transparent;
+  }
+  .draw-btn.red { border-color: var(--red); color: var(--red); }
+  .draw-btn.red:hover { background: var(--red); color: #fff; }
+  .draw-btn.black { border-color: var(--black); color: var(--black); }
+  .draw-btn.black:hover { background: var(--black); color: #fff; }
+  .draw-btn.blue { border-color: var(--blue); color: var(--blue); }
+  .draw-btn.blue:hover { background: var(--blue); color: #fff; }
+  .draw-btn:active { transform: scale(0.97); }
+
+  /* ---- Card area ---- */
+  .card-area {
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .placeholder {
+    font-size: 16px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* ---- The Card ---- */
+  .card {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 10px;
+    border: 3px solid var(--red);
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    animation: flipIn 0.38s cubic-bezier(0.22, 0.61, 0.36, 1);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+  }
+  .card.black { border-color: var(--black); }
+  .card.blue { border-color: var(--blue); }
+
+  @keyframes flipIn {
+    0%   { opacity: 0; transform: rotateY(80deg) scale(0.93); }
+    100% { opacity: 1; transform: rotateY(0deg)  scale(1); }
+  }
+
+  .card-header {
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid;
+  }
+  .card.red .card-header { border-color: var(--red); }
+  .card.black .card-header { border-color: var(--black); }
+  .card.blue .card-header { border-color: var(--blue); }
+
+  .card-header-text {
+    font-size: 12px;
+    font-style: italic;
+  }
+  .card.red .card-header-text { color: var(--red); }
+  .card.black .card-header-text { color: #444; }
+  .card.blue .card-header-text { color: var(--blue); }
+
+  .card-num { font-size: 12px; color: #aaa; }
+
+  .card-logo {
+    padding: 18px 20px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .logo-j {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 52px;
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  .card.red .logo-j { color: var(--red); }
+  .card.black .logo-j { color: var(--black); }
+  .card.blue .logo-j { color: var(--blue); }
+
+  .logo-right { display: flex; flex-direction: column; gap: 3px; }
+  .logo-cards-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .card.red .logo-cards-text { color: var(--red); }
+  .card.black .logo-cards-text { color: var(--black); }
+  .card.blue .logo-cards-text { color: var(--blue); }
+
+  .logo-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 3px;
+    align-self: flex-start;
+  }
+  .card.red .logo-badge { background: var(--red); }
+  .card.black .logo-badge { background: var(--black); }
+  .card.blue .logo-badge { background: var(--blue); }
+
+  .card-divider { height: 1px; margin: 0 18px; }
+  .card.red .card-divider { background: #f0c0c0; }
+  .card.black .card-divider { background: #ccc; }
+  .card.blue .card-divider { background: #b8ccee; }
+
+  .card-question-area {
+    padding: 28px 22px 32px;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .card-question {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .card.red .card-question { color: var(--red); }
+  .card.black .card-question { color: var(--black); }
+  .card.blue .card-question { color: var(--blue); }
+
+  .card-subnote {
+    font-size: 13px;
+    font-style: italic;
+    margin-top: 14px;
+    color: #999;
+  }
+
+  .card-footer {
+    padding: 10px 18px;
+    border-top: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card.red .card-footer { border-top-color: #f0c0c0; }
+  .card.black .card-footer { border-top-color: #ccc; }
+  .card.blue .card-footer { border-top-color: #b8ccee; }
+
+  .card-edition { font-size: 11px; color: #bbb; }
+  .crisp-logo {
+    font-size: 12px;
+    font-weight: 700;
+    color: #999;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .crisp-circle {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid #999;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .crisp-inner { width: 7px; height: 7px; border-radius: 50%; background: #999; }
+
+  /* ---- Counter ---- */
+  .counter {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* ---- Footer ---- */
+  .site-footer {
+    text-align: center;
+    margin-top: 56px;
+    font-size: 13px;
+    color: #bbb;
+  }
+  .site-footer a { color: var(--blue); text-decoration: none; border-bottom: 1px solid var(--blue-border); }
+  .site-footer a:hover { opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header class="site-header">
+    <div class="site-title">Jimmy <span>Cards</span></div>
+    <p class="site-tagline">
+      A set of cards with different questions — no right or wrong answers. Designed to inspire discussions within the team, as ice-breakers or retrospective topics.
+    </p>
+    <a href="https://agilewithjimmy.com/creations/jimmy-cards/" target="_blank" class="site-link">agilewithjimmy.com ↗</a>
+  </header>
+
+  <div class="deck-selector">
+    <button class="deck-btn red active" onclick="selectDeck('red')">
+      <div class="deck-dot"></div>
+      <div class="deck-name">Red deck</div>
+      <div class="deck-desc">Perfect for building strong teams. Great as an ice-breaker for new teams or retrospectives.</div>
+    </button>
+    <button class="deck-btn black" onclick="selectDeck('black')">
+      <div class="deck-dot"></div>
+      <div class="deck-name">Black deck</div>
+      <div class="deck-desc">For mature teams that have worked together for some time. Deeper, more challenging questions.</div>
+    </button>
+    <button class="deck-btn blue" onclick="selectDeck('blue')">
+      <div class="deck-dot"></div>
+      <div class="deck-name">Blue deck</div>
+      <div class="deck-desc">Designed to trigger good discussions within a group of managers and leaders.</div>
+    </button>
+  </div>
+
+  <div class="draw-wrap">
+    <button class="draw-btn red" id="drawBtn" onclick="drawCard()">Draw a card</button>
+  </div>
+
+  <div class="card-area" id="cardArea">
+    <p class="placeholder">Select a deck above and draw a card to begin</p>
+  </div>
+
+  <div class="counter" id="counter"></div>
+
+  <footer class="site-footer">
+    Created by Jimmy Janlén · <a href="https://agilewithjimmy.com/creations/jimmy-cards/" target="_blank">agilewithjimmy.com</a>
+  </footer>
+
+</div>
+
+<script>
+const decks = {
+  red: {
+    header: "Questions for building a strong team",
+    badge: "Red Deck",
+    edition: "Jimmy Cards – Red Deck, 1st Edition",
+    color: "red",
+    cards: [
+      { n: 1, q: "How do you know that you are working on the most meaningful work right now?" },
+      { n: 2, q: "Why does your sprint have the length it has?", note: "If you're not doing Scrum, draw another card" },
+      { n: 3, q: "How are you learning what your customers appreciate?" },
+      { n: 4, q: "What do you do too much of?" },
+      { n: 5, q: "When is it okay to interrupt each other?" },
+      { n: 6, q: "If you could move into, and live inside, a component or a system for a day to understand how it works and what it does; where would you live?" },
+      { n: 7, q: "If you as a team would go offsite to have a conference at a nice place; which theme would you choose?" },
+      { n: 8, q: "What was your biggest contribution today?" },
+      { n: 9, q: "How do you know that it is time to ask for help?" },
+      { n: 10, q: "How much fun are you having?" },
+      { n: 11, q: "Which of your behaviors are governed by tools?" },
+      { n: 12, q: "Why don't you (as a team) spend less time testing?" },
+      { n: 13, q: "How do you know that you (as a team) are improving for the better?" },
+      { n: 14, q: "Why are there so many of you in the team?" },
+      { n: 15, q: "Which unknown queue (of tasks, work, information, etc.) was the most recent one you discovered?" },
+      { n: 16, q: "What does an awesome daily stand-up meeting look like?" },
+      { n: 17, q: "When was the last time you had an awesome collaboration experience? What made it so great?" },
+      { n: 18, q: "What did you learn yesterday?" },
+      { n: 19, q: "What do you want to be physically closer to?" },
+      { n: 20, q: "How do you know that you are overloaded with work?" },
+      { n: 21, q: "When do you shy from feedback?" },
+      { n: 22, q: "What do you find the most difficult: to give or to receive feedback?" },
+      { n: 23, q: "If you had hats in the team, what would the hats represent?" },
+      { n: 24, q: "If you were an oracle, which mystery would you have the answer to?" },
+      { n: 25, q: "What do you know today that you wish you knew two months ago?" },
+      { n: 26, q: "Who is your customer? Who are you trying to make happy?" },
+      { n: 27, q: "Which of your queues is the longest?" },
+      { n: 28, q: "If you would put together a course, what would it be about? (Assuming you dared and had the time.)" },
+      { n: 29, q: "Which book do you wish everyone in the team had read?" },
+      { n: 30, q: "What was your latest insight?" },
+      { n: 31, q: "Which (work related) superhero ability do you wish you had?" },
+      { n: 32, q: "Which member of the team is most similar to you?" },
+      { n: 33, q: "Why don't you (as a team) celebrate more often?" },
+      { n: 34, q: "When was the last time you were told what to do (at work)?" },
+      { n: 35, q: "If the team were an animal, which animal would it be?" },
+      { n: 36, q: 'When was the last time you said "No!" (at work)?' },
+      { n: 37, q: "If you could choose, what would be written on this card?", note: "If this is one of your first three cards, draw another card" },
+      { n: 38, q: "If you as a team would go out and celebrate tonight, what would you celebrate?" },
+      { n: 39, q: "When is it okay to be stubborn?" },
+      { n: 40, q: "If you could measure technical debt, what would the unit be?" },
+      { n: 41, q: "What do you value the most: the results or the way you achieve them?" },
+      { n: 42, q: "When was the last time you messed something up (at work)?" },
+      { n: 43, q: "What was the latest great change to the team/sprint/kanban wall?" },
+      { n: 44, q: "What value do you see in discussing the questions written on these cards?", note: "If this is one of your first three cards, draw another card" },
+      { n: 45, q: 'When was the last time you were in a flow (aka "in the zone")?' },
+      { n: 46, q: "If you would use Lego as a visualization tool, what would you visualize?" },
+      { n: 47, q: "How would someone else notice that you are stressed?" },
+      { n: 48, q: "How are you (as a person) unique?" },
+      { n: 49, q: "When was the last time you felt brave (at work)?" },
+      { n: 50, q: "Which boring task do you wish someone else automated?" },
+      { n: 51, q: "When was the last time you gave up (at work)?" }
+    ]
+  },
+  black: {
+    header: "Questions for the mature agile team",
+    badge: "Black Deck",
+    edition: "Jimmy Cards – Black Deck, 1st Edition",
+    color: "black",
+    cards: [
+      { n: 1, q: "How do you hope others perceive you as a team?" },
+      { n: 2, q: "Which of the team's collective behaviours makes you proud?" },
+      { n: 3, q: "What conflict do you wish would just be over?" },
+      { n: 4, q: "What have you been thinking about for a while, but not told the team?" },
+      { n: 5, q: "Why did you start working here? What were your hopes and ambitions?" },
+      { n: 6, q: "When was the last time you felt misunderstood?" },
+      { n: 7, q: "Which team discussion would benefit from having an external facilitator?" },
+      { n: 8, q: "Which of the team's collective behaviours disappoints you?" },
+      { n: 9, q: "Who is the team's informal leader?" },
+      { n: 10, q: "When was the last time you broke a rule? Why?" },
+      { n: 11, q: "When was the last time you endured a bad meeting instead of taking responsibility to turn it around? Why?" },
+      { n: 12, q: "When was the last time you put your own interests ahead of the team's?" },
+      { n: 13, q: "When was the last time you laid blame?" },
+      { n: 14, q: "Give a recent example of when you engaged in a conflict regarding accountability." },
+      { n: 15, q: "When was the last time you did something under the radar?", note: "under the radar ≈ do something in secret" },
+      { n: 16, q: "How do you react as a team when a member misbehaves or breaks a team agreement?" },
+      { n: 17, q: "What personal traits or behaviours are you currently working on improving? Why those? Why none?" },
+      { n: 18, q: "When the team is under pressure, what breaks down, what behaviours arise?" },
+      { n: 19, q: "During which circumstances do you wish someone had the authority to make decisions for the whole team?" },
+      { n: 20, q: "What does it mean for you to be a responsible team member?" },
+      { n: 21, q: "What have you recently learned about your customer? What do they love? What can they do without for now?" },
+      { n: 22, q: "How do you define success?" },
+      { n: 23, q: "How do you define failure?" },
+      { n: 24, q: "What is your team's Achilles' heel? (What. Not who.)" },
+      { n: 25, q: "Give a recent example of when you felt trusted." },
+      { n: 26, q: "How are decisions made in the team?" },
+      { n: 27, q: "How would you summarize the expectations put on you?" },
+      { n: 28, q: "How do you actively practice trust? What do you do? How do you act?" },
+      { n: 29, q: "If everyone's salary was decided by an algorithm with input parameters (i.e. not a negotiation with your manager), what should those parameters be?" },
+      { n: 30, q: "Give an example of when an action by your team turned out to unintentionally sabotage for other teams. How could you have prevented that?" },
+      { n: 31, q: "What could other teams learn from you?" },
+      { n: 32, q: "Who is your role model, and why?" },
+      { n: 33, q: "Which decisions can be made by an individual without discussion with the team?" },
+      { n: 34, q: "When would you want a manager to intervene in a team conflict or disagreement?" },
+      { n: 35, q: "What would need to change for you as a team to need less management or organizational support?" },
+      { n: 36, q: "Which long-term strategies do you feel that you as a team are mis-aligned on?" },
+      { n: 37, q: "In order for you to find feedback useful, how do you like the feedback to be given to you?" },
+      { n: 38, q: "If you could work on whatever you want tomorrow, what would you work on?" },
+      { n: 39, q: "What are you postponing that you really should be doing?" },
+      { n: 40, q: "What do you have a guilty conscience over?" },
+      { n: 41, q: "What was the last feedback you got that surprised you and made you feel happy?" },
+      { n: 42, q: "When are deadlines helpful for us? Why?" },
+      { n: 43, q: "If you were to pick one metric or KPI that describes the performance of this team, what would that be?" },
+      { n: 44, q: "What could you be more transparent about?" },
+      { n: 45, q: "When is it okay to bend or break the rules?" },
+      { n: 46, q: "What's in it for you? What do you gain personally from being a part of this team?" },
+      { n: 47, q: "Who do you wish to swap roles with (for a week) to understand things from his/her perspective?" },
+      { n: 48, q: "What kind of behaviours do you feel are rewarded by managers?" },
+      { n: 49, q: "Which one of your upcoming meetings would you like to skip? What would the impact be if you skipped it?" },
+      { n: 50, q: "What single thing ruins your motivation the most?" },
+      { n: 51, q: "What decisions made today by managers (or others) should be up to you as a team to make?" }
+    ]
+  },
+  blue: {
+    header: "Questions for the Leadership Team",
+    badge: "Blue Deck",
+    edition: "Jimmy Cards – Blue Deck, 1st Edition",
+    color: "blue",
+    cards: [
+      { n: 1, q: "When was the last time you used your authority to stop an initiative?" },
+      { n: 2, q: "What would happen if all meetings were optional to attend?" },
+      { n: 3, q: "Mention one of your hidden agendas." },
+      { n: 4, q: "Which expectation have you failed to communicate?" },
+      { n: 5, q: "Who is your role model, and why?" },
+      { n: 6, q: "Which of your own stress-induced behaviours do you like the least?" },
+      { n: 7, q: "When do you feel proud?" },
+      { n: 8, q: "What would happen if we abandoned deadlines?" },
+      { n: 9, q: "What would make you want to quit?" },
+      { n: 10, q: "If you were to write a book, what would the title be?" },
+      { n: 11, q: "When was the last time you encouraged someone to try, and supported them when they failed?" },
+      { n: 12, q: "How do you learn whether or not you are doing a good job?" },
+      { n: 13, q: "What reputation do you think you have among people you lead, manage, and/or coach?" },
+      { n: 14, q: "What information do you not feel comfortable sharing, and why?" },
+      { n: 15, q: "If you had more free time in your calendar at work, how would you use that time?" },
+      { n: 16, q: "If the budget was limitless, what would you do?" },
+      { n: 17, q: "What triggers your need to intervene with command and control?" },
+      { n: 18, q: "If you were sick for a whole month (without being substituted), what would happen?" },
+      { n: 19, q: "What makes you proud about the salary review process?" },
+      { n: 20, q: "When do you feel unneeded or redundant?" },
+      { n: 21, q: "When was the last time you gave advice to a person who hadn't asked for it?" },
+      { n: 22, q: "How do you define trust?" },
+      { n: 23, q: "How do you communicate what success looks like?" },
+      { n: 24, q: "When do you feel most like an authoritative manager?" },
+      { n: 25, q: "How do you work to actively build trust with your coworkers and teams?", note: "People and teams you lead, manage and/or coach" },
+      { n: 26, q: "When do you allow yourself to bend the rules?" },
+      { n: 27, q: "What's in it for you? What do you gain from being part of this leadership team?" },
+      { n: 28, q: "Which long-term strategies do you feel you, as a leadership team, lack alignment on?" },
+      { n: 29, q: "What kind of decisions do you demand to be part of?" },
+      { n: 30, q: "How happy are the people you lead, manage and/or coach? How do you know?" },
+      { n: 31, q: "The people you lead, manage and/or coach — what do you think they believe they are being rewarded for?" },
+      { n: 32, q: "If you could measure organisational debt, what would the unit be?", note: "Like Technical Debt, but waste built into the organisation" },
+      { n: 33, q: "What must be kept secret? Why?" },
+      { n: 34, q: "What expectations do you have of this group of leaders as a team?" },
+      { n: 35, q: 'Share one of your current bets. What are you currently "gambling" on? How high are the stakes?', note: "A risky initiative/project/investment" },
+      { n: 36, q: "What was the latest feedback loop you helped shorten? What did you do?" },
+      { n: 37, q: "How do you prioritize your work? Does your calendar reflect those priorities?" },
+      { n: 38, q: "If you could swap roles with someone in the organisation for a week, who would you swap with?" },
+      { n: 39, q: "In your experience, which are the strongest demotivators for a team?" },
+      { n: 40, q: "When was the last time you overrode a decision made by a team?" },
+      { n: 41, q: "How have you encouraged and enabled collective responsibility in a team?" },
+      { n: 42, q: "When was the last time you engaged in a conflict regarding accountability (with peers in this leadership team)?" },
+      { n: 43, q: "Can coworkers in need turn to anyone in the leadership team? What would happen if they didn't turn to you?", note: "People you lead, manage and/or coach" },
+      { n: 44, q: "What works well in this organisation, but is a mystery to you?" },
+      { n: 45, q: "What part of governance could be distributed and done by the teams?" },
+      { n: 46, q: "What is your single most important task?" },
+      { n: 47, q: "Why don't you ask for even more feedback?" },
+      { n: 48, q: "How do you distinguish between well-performing teams and high-performing teams?" },
+      { n: 49, q: "What actions are you taking to increase diversity?" },
+      { n: 50, q: "Why do your coworkers like you as manager/leader?", note: "People you lead, manage and/or coach" },
+      { n: 51, q: "What is your default behaviour when things go wrong (or run the risk of going wrong)?" }
+    ]
+  }
+};
+
+let activeDeck = 'red';
+let drawn = [];
+
+function selectDeck(d) {
+  activeDeck = d;
+  drawn = [];
+  document.querySelectorAll('.deck-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.deck-btn.' + d).classList.add('active');
+  const btn = document.getElementById('drawBtn');
+  btn.className = 'draw-btn ' + d;
+  document.getElementById('cardArea').innerHTML = '<p class="placeholder">Deck selected — draw a card!</p>';
+  document.getElementById('counter').textContent = '';
+}
+
+function drawCard() {
+  const d = decks[activeDeck];
+  const remaining = d.cards.filter(c => !drawn.includes(c.n));
+  if (remaining.length === 0) { drawn = []; drawCard(); return; }
+  const card = remaining[Math.floor(Math.random() * remaining.length)];
+  drawn.push(card.n);
+  const noteHtml = card.note ? `<p class="card-subnote">(${card.note})</p>` : '';
+  document.getElementById('cardArea').innerHTML = `
+    <div class="card ${d.color}">
+      <div class="card-header">
+        <span class="card-header-text">${d.header}</span>
+        <span class="card-num">#${card.n}</span>
+      </div>
+      <div class="card-logo">
+        <span class="logo-j">J</span>
+        <div class="logo-right">
+          <span class="logo-cards-text">C<span style="font-size:20px;letter-spacing:-1px">ARDS</span></span>
+          <span class="logo-badge">${d.badge}</span>
+        </div>
+      </div>
+      <div class="card-divider"></div>
+      <div class="card-question-area">
+        <p class="card-question">${card.q}</p>
+        ${noteHtml}
+      </div>
+      <div class="card-footer">
+        <span class="card-edition">${d.edition}</span>
+        <div class="crisp-logo">
+          <div class="crisp-circle"><div class="crisp-inner"></div></div>
+          crisp
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('counter').textContent =
+    drawn.length + ' of ' + d.cards.length + ' cards drawn this session';
+}
+</script>
+</body>
+</html>
